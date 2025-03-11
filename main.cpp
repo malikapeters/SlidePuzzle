@@ -11,7 +11,8 @@
 #include <algorithm>
 #include <fstream>
 
-#include "PGMimage.cpp"
+#include "PGMimage.h"
+#include "TileManager.h"
 
 using namespace std;
 
@@ -51,8 +52,8 @@ int main(int argc, char* argv[])
 
     image.getDims(imageWidth, imageHeight);
 
-    tileWd = int(float(imageWidth) / gridSize);
-    tileHt = int(float(imageHeight) / gridSize);
+    tileWd = imageWidth / gridSize;
+    tileHt = imageHeight / gridSize;
 
     // check if  you need correct image size before actual split.
 
