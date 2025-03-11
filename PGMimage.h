@@ -3,13 +3,13 @@
 // University of Cape Town
 // (c) 2025
 
+#ifndef _PGMI_H
+#define _PGMI_H
+
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <sstream>
-
-#ifndef _PGMI_H
-#define _PGMI_H
 
 class PGMimage {
 private:

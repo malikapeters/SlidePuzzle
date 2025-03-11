@@ -85,3 +85,5 @@ class TileManager {
         void writeMove(const string& outputFile);
 
 };
+
+#endif

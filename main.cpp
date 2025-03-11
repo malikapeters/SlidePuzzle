@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <fstream>
 
-#include "PGMimage.h"
+#include "PGMimage.cpp"
 #include "TileManager.h"
 
 using namespace std;
