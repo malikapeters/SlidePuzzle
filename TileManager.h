@@ -53,6 +53,27 @@ class Tile {
         bool isBlack;
 
     public:
+        Tile(unsigned char* imageData, int width, int height, int row, int col, bool isBlack = false);
+        ~Tile();
+
+        unsigned char* getData() const{
+            return imageData;
+        }
+        int getWidth() const{
+            return width;
+        }
+        int getHeight() const{
+            return height;
+        }
+        int getRow() const{
+            return row;
+        }
+        int getCol() const{
+            return col;
+        }
+        bool getIsBlack() const{
+            return isBlack;
+        }
         
 
 };
