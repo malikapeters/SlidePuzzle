@@ -50,60 +50,6 @@
         PGMimage image;
 
         image.read(inputImage);
-        int imageW, imageH, tileW, tileH;
-
-        image.getDims(imageW, imageH);
-
-        tileW = imageW / gridSize;
-        tileH = imageH / gridSize;
-
-        tileW = max(1, tileW);
-        tileH = max(1, tileH);
-
-        vector<int> tileIndices(gridSize*gridSize);
-        for (int i=0; i<gridSize*gridSize; i++){
-            tileIndices[i]=i;
-        }
-
-        random_shuffle(tileIndices.begin(), tileIndices.end());
-
-        unsigned char* outputData = new unsigned char[imageW * imageH]();
-        const unsigned char* inputData = image.getBuffer();
-
-        for (int i=0; i<gridSize*gridSize; i++) {
-            int sr = tileIndices[i] / gridSize;
-            int sc = tileIndices[i] % gridSize;
-            int dr = i / gridSize;
-            int dc = i % gridSize;
-
-            for (int y=0; y<tileH; y++) {
-                for (int x=0; x<tileW; x++) {
-                    if ((sr * tileH + y < imageH) && (sc * tileW + x < imageW) 
-    			    && (dr * tileH + y < imageH) && (dc * tileW + x < imageW)) {
-                        int srcIdx  = (sr * tileH + y) * imageW + (sc * tileW + x);
-                        int destIdx = (dr * tileH + y) * imageW + (dc * tileW + x);
-                        outputData[destIdx] = inputData[srcIdx];
-    			    }
-                }
-            }
-        }
-
-        int lr = (gridSize * gridSize -1) / gridSize;
-        int lc = (gridSize * gridSize -1) % gridSize;
-        
-        for (int y=0; y<tileHt; y++){
-                for (int x=0; x<tileWd; x++){
-                    if ((lr * tileHt + y < imageHeight) && (lc * tileWd + x < imageWidth)){
-                        int blackIdx = (lr * tileHt + y) * imageWidth + (lc * tileWd + x);
-                        outputData[blackIdx] = 0;
-                    }
-                }
-        }
-
-        image.setImageData(outputData, imageW, imageH);
-        image.write("input.pgm");
-
-        return 0;
         
     }
 
