@@ -1,47 +1,34 @@
+#include <iostream>
+#include <string>
+#include <cstdlib>
+#include <cmath>
+#include <vector>
+#include <algorithm>
+#include <fstream>
+#include <ctime>
+#include <random>
+
 #include "TileManager.h"
+#include "PGMimage.h"
 
-    Tile::Tile(unsigned char *imageData, int width, int height, int row, int col, bool isBlack) {
+using namespace std;
 
-    }
+void moveTiles(TileManager &tileManager, int gridSize) {
 
-    Tile::~Tile() {
-        delete [] imageData;
-    }
+}
 
-    void Tile::setPosition(int r, int c) {
-    }
+void shuffleTiles(int numMoves, int imageWidth, int imageHeight, int gridSize, TileManager tileManager, PGMimage image) {
+    
+}
 
-    TileManager::TileManager(const PGMimage &image, int gridSize) {
-    }
+int main (int argc, char* argv) {
 
-    TileManager::~TileManager() {
-    }
+    int gridSize = atoi(argv[2]);
+    string outputImage = argv[4];
+    int noMoves = atoi(argv[6]);
+    string inputImage = argv[7];
 
-    void TileManager::swapTiles(Tile src, Tile dest) {
-    }
-
-    bool TileManager::isValid(Tile src, Tile dest) {
-        return false;
-    }
-
-    void TileManager::writeMove(const string &outputFile) {
-    }
-
-    int main (int argc, char* argv) {
-        
-        if (argc != 8) {
-            cerr << "Found " << argc-1 << " arguments; expected 7\n";
-            return 1;
-        }
-        // ./slidepuzzle -s 3 -o output -n 10 input.pgm
-
-        int gridSize = atoi(argv[2]);
-        string outputImage = argv[4];
-        int noMoves = atoi(argv[6]);
-        string inputImage = argv[7];
-
-
-    }
+}
 
 /*
     PLAN OF ACTION
