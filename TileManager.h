@@ -110,11 +110,22 @@ class TileManager {
         }
 
         Tile* getTile(int r, int c) const {
-
+            if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
+                return grid[r][c];
+            }
+            return nullptr; // Return nullptr for out-of-bounds access    
         }
 
         bool moveTile(int r, int c) {
+            if ((abs(r - emptyRow) == 1 && c == emptyCol) ||
+                (abs(c - emptyCol) == 1 && r == emptyRow)) {
 
+                swap(grid[emptyRow][emptyCol], grid[r][c]);
+                emptyRow = r;
+                emptyCol = c;
+                return true;
+            }
+            return false;
         }
 
         void getEmptyTilePosition(int &r, int &c) const {
