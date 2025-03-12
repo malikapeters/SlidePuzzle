@@ -1,4 +1,10 @@
+#include <iostream>
+#include <vector>
+#include <cmath>
+#include <random>
+
 #include "TileManager.h"
+#include "PGMimage.h"
 
     Tile::Tile(unsigned char *imageData, int width, int height, int row, int col, bool isBlack) {
 
@@ -28,6 +34,22 @@
     }
 
     int main (int argc, char* argv) {
+        
+        if (argc != 8) {
+            cerr << "Found " << argc-1 << " arguments; expected 7\n";
+            return 1;
+        }
+        // ./slidepuzzle -s 3 -o output -n 10 input.pgm
+
+        int gridSize = atoi(argv[2]);
+        int noMoves = atoi(argv[6]);
+
+        string outputImage = argv[4];
+        string inputImage = argv[7];
+
+        PGMimage image;
+
+        image.read(inputImage);
 
     }
 
