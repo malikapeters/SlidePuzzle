@@ -1,20 +1,6 @@
-#include <iostream>
-#include <vector>
-#include <cmath>
-#include <random>
-
 #include "TileManager.h"
-#include "PGMimage.h"
-
-    //////////////////////TILE/////////////////////////
 
     Tile::Tile(unsigned char *imageData, int width, int height, int row, int col, bool isBlack) {
-        this->imageData = imageData;
-        this->width = width;
-        this->height = height;
-        this->row = row;
-        this->col = col;
-        this->isBlack = isBlack;
 
     }
 
@@ -23,60 +9,9 @@
     }
 
     void Tile::setPosition(int r, int c) {
-        this->row = r;
-        this->col = c;
     }
 
-    /////////////////////TILE MANAGER////////////////////////
-
     TileManager::TileManager(const PGMimage &image, int gridSize) {
-        this->gridSize = gridSize;
-        
-        int imageW, imageH, tileW, tileH;
-
-        image.getDims(imageW, imageH);
-        tileW = imageW/gridSize;
-        tileH = imageH/gridSize;
-        tileW = max(1, tileW);
-        tileH = max(1, tileH);
-
-        this->imageWidth = imageW;
-        this->imageHeight = imageH;
-        this->tileWidth = tileW;
-        this->tileHeight = tileH;
-
-        vector<int> tileIndices(gridSize*gridSize);
-        for (int i=0; i<gridSize*gridSize; i++) {
-            tileIndices[i] = i;
-        }
-
-        const unsigned char* data = image.getBuffer();
-
-        for (int i=0; i<gridSize*gridSize; i++) {
-            int r = i / gridSize;
-            int c = i % gridSize;
-            
-            // Allocate memory for the tile image data
-            unsigned char* tileData = new unsigned char[tileW * tileH];
-            
-            // Copy the relevant portion of the image to the tile
-            for (int y = 0; y < tileH; y++) {
-                for (int x = 0; x < tileW; x++) {
-                    if ((r * tileH + y < imageH) && (c * tileW + x < imageW)) {
-                        int srcIdx = (r * tileH + y) * imageW + (c * tileW + x);
-                        int destIdx = y * tileW + x;
-                        tileData[destIdx] = data[srcIdx];
-                    }
-                }
-            }
-
-            // Check if this is the black tile (bottom right corner)
-            bool isBlack = (i == gridSize*gridSize - 1);
-            
-            // Create the tile and add it to our tiles vector
-            Tile tile(tileData, tileW, tileH, r, c, isBlack);
-            tiles.push_back(tile);
-        }
     }
 
     TileManager::~TileManager() {
@@ -101,18 +36,11 @@
         // ./slidepuzzle -s 3 -o output -n 10 input.pgm
 
         int gridSize = atoi(argv[2]);
-        int noMoves = atoi(argv[6]);
-
         string outputImage = argv[4];
+        int noMoves = atoi(argv[6]);
         string inputImage = argv[7];
 
-        PGMimage image;
 
-        image.read(inputImage);
-        
-        TileManager tileManager;
-
-        tileManager(image, gridSize);
     }
 
 /*

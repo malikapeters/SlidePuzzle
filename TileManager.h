@@ -2,7 +2,11 @@
 #define TILE_MANAGER_H
 
 #include <iostream>
+#include <algorithm>
+#include <cstdlib>
 #include <vector>
+
+#include "PGMimage.h"
 
 using namespace std;
 
@@ -33,40 +37,30 @@ using namespace std;
         4. neighbours
         5. isBlack bool
 */
-
 class Tile {
     private:
         unsigned char* imageData;
         int width, height;
         int row, col;
-        bool isBlack;
 
     public:
-        Tile(unsigned char* imageData, int width, int height, int row, int col, bool isBlack = false);
-        ~Tile();
+        Tile(int w, int h, int r, int c, const unsigned char* data)
+            : width(w), height(h), row(r), col(c) {
+            imageData = new unsigned char*[w * h];
+            copy(data, data + (w * h), imageData);
 
-        unsigned char* getData() const {
-            return imageData;
+        ~Tile() {
+            delete[] imageData;
         }
-        int getWidth() const {
-            return width;
-        }
-        int getHeight() const {
-            return height;
-        }
-        int getRow() const {
-            return row;
-        }
-        int getCol() const {
-            return col;
-        }
-        bool getIsBlack() const {
-            return isBlack;
-        }
-        vector<int> getNeighbours(int r, int c);
 
-        void setPosition(int r, int c);
+        const unsigned char* getData() const { return imageData; }
+        int getRow() const { return row; }
+        int getCol() const { return col; }
 
+        void move(int newR, int newC) {
+            row = newR;
+            col = newCol;
+        }
 };
 
 class TileManager {
@@ -80,10 +74,10 @@ class TileManager {
         TileManager(const PGMimage& image, int gridSize);
         ~TileManager();
 
-        void swapTiles(Tile src, Tile dest);
-        bool isValid(Tile src, Tile dest);
+        void writeTilesToPGM(const std::string &outputPrefix);
+        bool isValid(int srcIndex, int destIndex);  // Change to match implementation
+        void swapTiles(int srcIndex, int destIndex); // Change to match implementation
         void writeMove(const string& outputFile);
-
 };
 
 #endif
