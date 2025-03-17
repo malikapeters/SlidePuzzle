@@ -13,6 +13,62 @@
 
 using namespace std;
 
+// Function to create a simple summary image with all game states
+void createSimpleSummaryImage(const string& outputName, const vector<string>& imageFiles) {
+    if (imageFiles.empty()) return;
+    
+    // Read the first image to get dimensions
+    PGMimage firstImage;
+    firstImage.read(imageFiles[0]);
+    int subImageWidth, subImageHeight;
+    firstImage.getDims(subImageWidth, subImageHeight);
+    
+    // Calculate optimal grid layout
+    int numImages = imageFiles.size();
+    int gridCols = ceil(sqrt(numImages));
+    int gridRows = ceil(static_cast<double>(numImages) / gridCols);
+    
+    // Calculate summary image dimensions
+    int summaryWidth = gridCols * subImageWidth;
+    int summaryHeight = gridRows * subImageHeight;
+    
+    // Create empty white image for summary
+    unsigned char* summaryData = new unsigned char[summaryWidth * summaryHeight];
+    fill(summaryData, summaryData + summaryWidth * summaryHeight, 255); // Fill with white
+    
+    // Place each sub-image into the summary image
+    for (size_t i = 0; i < imageFiles.size(); i++) {
+        // Calculate position in grid
+        int gridRow = i / gridCols;
+        int gridCol = i % gridCols;
+        
+        // Calculate top-left position of this sub-image in the summary image
+        int startX = gridCol * subImageWidth;
+        int startY = gridRow * subImageHeight;
+        
+        // Read sub-image
+        PGMimage subImage;
+        subImage.read(imageFiles[i]);
+        const unsigned char* subImageData = subImage.getBuffer();
+        
+        // Copy sub-image data to summary image
+        for (int y = 0; y < subImageHeight; y++) {
+            for (int x = 0; x < subImageWidth; x++) {
+                int srcIdx = y * subImageWidth + x;
+                int destIdx = (startY + y) * summaryWidth + (startX + x);
+                summaryData[destIdx] = subImageData[srcIdx];
+            }
+        }
+    }
+    
+    // Create and save the summary image
+    PGMimage summaryImage;
+    summaryImage.setImageData(summaryData, summaryWidth, summaryHeight);
+    summaryImage.write(outputName);
+    
+    delete[] summaryData;
+}
+
 // Function to move the empty tile (black tile) randomly
 void moveTiles(TileManager &tileManager, int gridSize) {
     int emptyRow, emptyCol;
@@ -48,6 +104,8 @@ int main(int argc, char* argv[]) {
     string outputBaseName;
     int numMoves = 0;
     string inputImage;
+    string summaryOutput = "";
+    int tileMargin = 0;      // Default margin between tiles in board images
 
     // Parse command-line arguments
     for (int i = 1; i < argc; i++) {
@@ -62,17 +120,14 @@ int main(int argc, char* argv[]) {
             outputBaseName = argv[++i];
         } else if (arg == "-n") {
             numMoves = atoi(argv[++i]);
+        } else if (arg == "-x") {
+            summaryOutput = argv[++i];
+        } else if (arg == "-m") {
+            tileMargin = atoi(argv[++i]);
         } else {
             inputImage = argv[i];
         }
     }
-
-    // Output parameters for debugging
-    cout << "Parameters:\n";
-    cout << " - Board size: " << gridSize << endl;
-    cout << " - Output base name: " << outputBaseName << endl;
-    cout << " - Number of moves: " << numMoves << endl;
-    cout << " - Input image: " << inputImage << endl;
 
     // Read input image
     PGMimage image;
@@ -88,10 +143,18 @@ int main(int argc, char* argv[]) {
     // Create TileManager to handle tiles
     TileManager tileManager(inputData, imageWidth, imageHeight, gridSize);
 
+    // Store filenames for summary image
+    vector<string> outputFiles;
+
     // Shuffle tiles and save after each move
     for (int moveNum = 1; moveNum <= numMoves+1; ++moveNum) {
         // Allocate output buffer to reconstruct image
         unsigned char* outputData = new unsigned char[imageWidth * imageHeight]();
+        
+        // Fill with white first if using tile margins
+        if (tileMargin > 0) {
+            fill(outputData, outputData + imageWidth * imageHeight, 255);
+        }
 
         // Extract image data from tiles and reconstruct output image
         for (int r = 0; r < gridSize; r++) {
@@ -103,8 +166,8 @@ int main(int argc, char* argv[]) {
                 int tileWidth = imageWidth / gridSize;
                 int tileHeight = imageHeight / gridSize;
 
-                for (int y = 0; y < tileHeight; y++) {
-                    for (int x = 0; x < tileWidth; x++) {
+                for (int y = 0; y < tileHeight - tileMargin; y++) {
+                    for (int x = 0; x < tileWidth - tileMargin; x++) {
                         int destIdx = (r * tileHeight + y) * imageWidth + (c * tileWidth + x);
                         int srcIdx = y * tileWidth + x;
                         outputData[destIdx] = tileData[srcIdx];
@@ -120,8 +183,8 @@ int main(int argc, char* argv[]) {
         // Set the empty tile (black)
         int tileWidth = imageWidth / gridSize;
         int tileHeight = imageHeight / gridSize;
-        for (int y = 0; y < tileHeight; y++) {
-            for (int x = 0; x < tileWidth; x++) {
+        for (int y = 0; y < tileHeight - tileMargin; y++) {
+            for (int x = 0; x < tileWidth - tileMargin; x++) {
                 int blackIdx = (emptyRow * tileHeight + y) * imageWidth + (emptyCol * tileWidth + x);
                 outputData[blackIdx] = 0;
             }
@@ -132,6 +195,9 @@ int main(int argc, char* argv[]) {
         image.setImageData(outputData, imageWidth, imageHeight);
         image.write(outputFileName);
         
+        // Store filename for summary image
+        outputFiles.push_back(outputFileName);
+        
         moveTiles(tileManager, gridSize); // Perform a move
 
         cout << "Saved: " << outputFileName << endl;
@@ -139,6 +205,12 @@ int main(int argc, char* argv[]) {
         delete[] outputData; // Free memory after each move
     }
 
+    // Create summary image if requested
+    if (!summaryOutput.empty()) {
+        cout << "Generating summary image: " << summaryOutput << endl;
+        createSimpleSummaryImage(summaryOutput, outputFiles);
+        cout << "Summary image created successfully!" << endl;
+    }
+
     return 0;
 }
-
