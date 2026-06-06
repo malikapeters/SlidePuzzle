@@ -1,0 +1,24 @@
+READ ME:
+
+TILEMANAGER.CPP:
+	Responsible for managing the shuffling and reconstruction of an image as part of a tile-based puzzle system
+	It integrates with TileManager and PGMimage to manipulate image tiles, track empty tile positions, and generate 
+	output images at each step of the shuffle process
+	
+TILEMANAGER.H:
+	This code defines the Tile and TileManager classes, which handle the creation, storage, 
+	and movement of image tiles within a grid-based puzzle system
+	It dynamically allocates tiles from an input image, tracks an empty tile position, and allows movement based on adjacent swaps
+
+MAKEFILE ADJUSTMENTS:
+	The makefile currently uses the following order of parameters to execute the code
+	"./TileManager.exe -s gridSize -o baseOutputName -n noShuffles -x summaryPGM -m margin inputPGM"
+	FOR EXAMPLE:
+	"./TileManager.exe -s 3 -o output -n 5 -x summary.pgm -m 4 mona512.pgm"
+	This satisfies the mastery work required for the assignment
+	
+	Change line 3 of the Makefile to the following if no summary image is needed
+	"./TileManager.exe -s gridSize -o baseOutputName -n noShuffles inputPGM"
+	FOR EXAMPLE:
+	"./TileManager.exe -s 3 -o output -n 5 mona512.pgm"
+

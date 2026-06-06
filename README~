@@ -1,0 +1,10 @@
+READ ME
+
+TileManager.h
+TileManager.cpp
+
+
+
+./TileManager.exe -s 3 -o output -n 5 mona512.pgm
+
+./TileManager.exe -s 3 -o output -n 5 -x summary.pgm -m 4 mona512.pgm

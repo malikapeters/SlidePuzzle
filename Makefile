@@ -1,6 +1,6 @@
-main.exe: main.cpp
-	g++ main.cpp -o main.exe -std=c++11
-	./main.exe 5 mona512.pgm output.pgm
+TileManager.exe: TileManager.cpp
+	g++ TileManager.cpp -o TileManager.exe -std=c++20
+	./TileManager.exe -s 3 -o output -n 5 -x summary.pgm -m 4 mona512.pgm
 
 clean:
-	rm *.o main.exe
+	rm TileManager.exe
